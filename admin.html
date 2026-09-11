@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理後台 － 英文詳解目錄</title>
+<style>
+  :root{
+    --paper:#FAF7F0;
+    --paper-raised:#FFFFFF;
+    --ink:#1E2A38;
+    --ink-soft:#5B6B7A;
+    --rule:#D9D2C2;
+    --red-pen:#B33A3A;
+    --red-pen-soft:#E7D3D0;
+    --teal:#2F6F6B;
+    --teal-soft:#D8E6E4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    line-height:1.6;
+  }
+  h1,h2{
+    font-family:"Noto Serif TC","Georgia",serif;
+    font-weight:700;
+    margin:0;
+  }
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:0 20px 80px;
+  }
+  header{
+    padding:40px 0 24px;
+    border-bottom:1px solid var(--rule);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  header h1{ font-size:24px; }
+  header a{
+    color:var(--ink-soft);
+    font-size:13px;
+    text-decoration:none;
+  }
+  header a:hover{ color:var(--red-pen); }
+
+  .login-box{
+    max-width:340px;
+    margin:80px auto;
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    padding:28px 24px;
+  }
+  .login-box h2{ font-size:18px; margin-bottom:16px; }
+  .field{ margin-bottom:12px; }
+  .field label{
+    display:block;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  input, select, textarea{
+    width:100%;
+    font-family:inherit;
+    font-size:14px;
+    padding:8px 10px;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    color:var(--ink);
+  }
+  textarea{ resize:vertical; }
+  button{
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .btn{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    padding:9px 18px;
+  }
+  .btn:hover{ background:var(--red-pen); }
+  .btn-outline{
+    background:none;
+    border:1px solid var(--rule);
+    color:var(--ink);
+    padding:6px 12px;
+    font-size:13px;
+  }
+  .btn-outline:hover{ border-color:var(--red-pen); color:var(--red-pen); }
+  .btn-danger{
+    background:none;
+    border:1px solid var(--red-pen-soft);
+    color:var(--red-pen);
+    padding:6px 12px;
+    font-size:13px;
+  }
+  .btn-danger:hover{ background:var(--red-pen-soft); }
+  .error-msg{
+    color:var(--red-pen);
+    font-size:13px;
+    margin-top:8px;
+  }
+
+  .section{
+    margin-top:36px;
+  }
+  .section h2{
+    font-size:18px;
+    margin-bottom:14px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--rule);
+  }
+  .entry-form{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    padding:18px;
+    margin-bottom:20px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .entry-form .full{ grid-column:1 / -1; }
+  .entry-form .actions{
+    grid-column:1 / -1;
+    display:flex;
+    gap:10px;
+    margin-top:4px;
+  }
+  .cat-only{ display:none; }
+  .cat-only.show{ display:block; }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    background:var(--paper-raised);
+  }
+  th, td{
+    text-align:left;
+    padding:8px 10px;
+    border-bottom:1px solid var(--rule);
+    vertical-align:top;
+  }
+  th{
+    font-size:11px;
+    text-transform:none;
+    color:var(--ink-soft);
+    font-weight:700;
+  }
+  .row-actions{
+    display:flex;
+    gap:6px;
+    white-space:nowrap;
+  }
+  .muted{ color:var(--ink-soft); font-size:12px; }
+  .hidden{ display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>管理後台</h1>
+    <a href="index.html">← 回首頁</a>
+  </header>
+
+  <div id="loginView" class="login-box">
+    <h2>管理員登入</h2>
+    <div class="field">
+      <label>帳號</label>
+      <input type="text" id="loginUsername">
+    </div>
+    <div class="field">
+      <label>密碼</label>
+      <input type="password" id="loginPassword">
+    </div>
+    <button class="btn" id="loginBtn">登入</button>
+    <div class="error-msg" id="loginError"></div>
+  </div>
+
+  <div id="adminView" class="hidden">
+    <div style="text-align:right;margin-top:20px;">
+      <button class="btn-outline" id="logoutBtn">登出</button>
+    </div>
+
+    <div class="section">
+      <h2>新增詳解</h2>
+      <div class="entry-form" id="entryForm">
+        <div class="field full">
+          <label>分類</label>
+          <select id="f_category">
+            <option value="課本">課本</option>
+            <option value="雜誌">雜誌</option>
+            <option value="其它">其它</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>標題</label>
+          <input type="text" id="f_title" placeholder="例如：南一版高一英文 Book 3 Lesson 5 詳解">
+        </div>
+        <div class="field cat-only book-fields">
+          <label>冊別（Book）</label>
+          <input type="text" id="f_book" placeholder="例如：Book 3">
+        </div>
+        <div class="field cat-only book-fields">
+          <label>課次（Lesson）</label>
+          <input type="text" id="f_lesson" placeholder="例如：Lesson 5">
+        </div>
+        <div class="field cat-only magazine-fields full">
+          <label>年月</label>
+          <input type="text" id="f_yearMonth" placeholder="例如：202609">
+        </div>
+        <div class="field full">
+          <label>超連結</label>
+          <input type="text" id="f_url" placeholder="https://...">
+        </div>
+        <div class="actions">
+          <button class="btn" id="saveEntryBtn">新增詳解</button>
+          <button class="btn-outline hidden" id="cancelEditBtn">取消編輯</button>
+        </div>
+        <div class="error-msg full" id="entryError"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>詳解列表</h2>
+      <table>
+        <thead>
+          <tr><th>分類</th><th>標題</th><th>詳細資訊</th><th>點閱</th><th></th></tr>
+        </thead>
+        <tbody id="entryTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>留言管理</h2>
+      <table>
+        <thead>
+          <tr><th>詳解標題</th><th>暱稱</th><th>內容</th><th>時間</th><th></th></tr>
+        </thead>
+        <tbody id="commentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbw9RSueEVXFHqu9K1Fgcq_i8PTraYXAfQfNR5CQIcS_n7RqRyrUkJXPEcjzc_JW4VRo/exec";
+
+let token = localStorage.getItem("adminToken") || "";
+let allEntries = [];
+let editingId = null;
+
+function api(action, payload) {
+  return fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({ action, token, ...payload })
+  }).then(r => r.json());
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function formatDate(d) {
+  if (!d) return "";
+  const dt = new Date(d);
+  if (isNaN(dt)) return "";
+  return dt.toLocaleString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function showAdmin() {
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("adminView").classList.remove("hidden");
+  loadEntries();
+  loadAllComments();
+}
+
+function showLogin() {
+  document.getElementById("loginView").classList.remove("hidden");
+  document.getElementById("adminView").classList.add("hidden");
+}
+
+document.getElementById("loginBtn").addEventListener("click", () => {
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  api("login", { username, password }).then(res => {
+    if (res.success) {
+      token = res.token;
+      localStorage.setItem("adminToken", token);
+      showAdmin();
+    } else {
+      document.getElementById("loginError").textContent = res.error || "登入失敗";
+    }
+  });
+});
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  token = "";
+  localStorage.removeItem("adminToken");
+  showLogin();
+});
+
+function updateCategoryFields() {
+  const cat = document.getElementById("f_category").value;
+  document.querySelectorAll(".book-fields").forEach(el => el.classList.toggle("show", cat === "課本"));
+  document.querySelectorAll(".magazine-fields").forEach(el => el.classList.toggle("show", cat === "雜誌"));
+}
+document.getElementById("f_category").addEventListener("change", updateCategoryFields);
+updateCategoryFields();
+
+function resetForm() {
+  editingId = null;
+  document.getElementById("f_category").value = "課本";
+  document.getElementById("f_title").value = "";
+  document.getElementById("f_book").value = "";
+  document.getElementById("f_lesson").value = "";
+  document.getElementById("f_yearMonth").value = "";
+  document.getElementById("f_url").value = "";
+  document.getElementById("saveEntryBtn").textContent = "新增詳解";
+  document.getElementById("cancelEditBtn").classList.add("hidden");
+  document.getElementById("entryError").textContent = "";
+  updateCategoryFields();
+}
+
+document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+document.getElementById("saveEntryBtn").addEventListener("click", () => {
+  const payload = {
+    category: document.getElementById("f_category").value,
+    title: document.getElementById("f_title").value.trim(),
+    book: document.getElementById("f_book").value.trim(),
+    lesson: document.getElementById("f_lesson").value.trim(),
+    yearMonth: document.getElementById("f_yearMonth").value.trim(),
+    url: document.getElementById("f_url").value.trim()
+  };
+  if (!payload.title || !payload.url) {
+    document.getElementById("entryError").textContent = "標題與超連結為必填";
+    return;
+  }
+  const action = editingId ? "updateEntry" : "addEntry";
+  if (editingId) payload.id = editingId;
+
+  api(action, payload).then(res => {
+    if (res.success) {
+      resetForm();
+      loadEntries();
+    } else {
+      document.getElementById("entryError").textContent = res.error || "儲存失敗";
+    }
+  });
+});
+
+function loadEntries() {
+  api("listEntries", {}).then(res => {
+    allEntries = res.entries || [];
+    renderEntryTable();
+  });
+}
+
+function renderEntryTable() {
+  const body = document.getElementById("entryTableBody");
+  if (allEntries.length === 0) {
+    body.innerHTML = `<tr><td colspan="5" class="muted">目前沒有任何詳解</td></tr>`;
+    return;
+  }
+  body.innerHTML = allEntries.map(e => {
+    const detail = e.category === "課本"
+      ? `${escapeHtml(e.book || "")} ${escapeHtml(e.lesson || "")}`
+      : e.category === "雜誌"
+        ? escapeHtml(e.yearMonth || "")
+        : "";
+    return `
+      <tr>
+        <td>${escapeHtml(e.category)}</td>
+        <td>${escapeHtml(e.title)}</td>
+        <td>${detail}</td>
+        <td>${e.viewCount || 0}</td>
+        <td class="row-actions">
+          <button class="btn-outline" data-edit="${escapeHtml(e.id)}">編輯</button>
+          <button class="btn-danger" data-delete="${escapeHtml(e.id)}">刪除</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  body.querySelectorAll("[data-edit]").forEach(btn => {
+    btn.addEventListener("click", () => startEdit(btn.dataset.edit));
+  });
+  body.querySelectorAll("[data-delete]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!confirm("確定要刪除這筆詳解嗎？")) return;
+      api("deleteEntry", { id: btn.dataset.delete }).then(res => {
+        if (res.success) loadEntries();
+      });
+    });
+  });
+}
+
+function startEdit(id) {
+  const e = allEntries.find(x => x.id === id);
+  if (!e) return;
+  editingId = id;
+  document.getElementById("f_category").value = e.category;
+  document.getElementById("f_title").value = e.title;
+  document.getElementById("f_book").value = e.book || "";
+  document.getElementById("f_lesson").value = e.lesson || "";
+  document.getElementById("f_yearMonth").value = e.yearMonth || "";
+  document.getElementById("f_url").value = e.url;
+  document.getElementById("saveEntryBtn").textContent = "儲存修改";
+  document.getElementById("cancelEditBtn").classList.remove("hidden");
+  updateCategoryFields();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function loadAllComments() {
+  api("listComments", {}).then(res => {
+    const comments = res.comments || [];
+    const body = document.getElementById("commentTableBody");
+    if (comments.length === 0) {
+      body.innerHTML = `<tr><td colspan="5" class="muted">目前沒有任何留言</td></tr>`;
+      return;
+    }
+    body.innerHTML = comments.map(c => {
+      const entry = allEntries.find(e => e.id === c.entryId);
+      return `
+        <tr>
+          <td>${escapeHtml(entry ? entry.title : c.entryId)}</td>
+          <td>${escapeHtml(c.nickname || "匿名")}</td>
+          <td>${escapeHtml(c.content)}</td>
+          <td class="muted">${formatDate(c.createdAt)}</td>
+          <td><button class="btn-danger" data-cid="${escapeHtml(c.id)}">刪除</button></td>
+        </tr>
+      `;
+    }).join("");
+    body.querySelectorAll("[data-cid]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!confirm("確定要刪除這則留言嗎？")) return;
+        api("deleteComment", { id: btn.dataset.cid }).then(res => {
+          if (res.success) loadAllComments();
+        });
+      });
+    });
+  });
+}
+
+if (token) {
+  showAdmin();
+} else {
+  showLogin();
+}
+</script>
+</body>
+</html>

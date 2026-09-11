@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英文詳解目錄</title>
+<style>
+  :root{
+    --paper:#FAF7F0;
+    --paper-raised:#FFFFFF;
+    --ink:#1E2A38;
+    --ink-soft:#5B6B7A;
+    --rule:#D9D2C2;
+    --red-pen:#B33A3A;
+    --red-pen-soft:#E7D3D0;
+    --teal:#2F6F6B;
+    --teal-soft:#D8E6E4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:"Noto Serif TC","Georgia",serif;
+    font-weight:700;
+    margin:0;
+  }
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:0 20px 80px;
+  }
+  header{
+    padding:48px 0 28px;
+    border-bottom:1px solid var(--rule);
+  }
+  header h1{
+    font-size:30px;
+    letter-spacing:0.02em;
+  }
+  header p{
+    color:var(--ink-soft);
+    margin:8px 0 0;
+    font-size:14px;
+  }
+  .toolbar{
+    position:sticky;
+    top:0;
+    background:var(--paper);
+    padding:18px 0 14px;
+    border-bottom:1px solid var(--rule);
+    z-index:5;
+  }
+  .tabs{
+    display:flex;
+    gap:2px;
+    margin-bottom:12px;
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:10px 8px;
+    font-family:"Noto Serif TC",serif;
+    font-size:15px;
+    font-weight:700;
+    color:var(--ink-soft);
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    cursor:pointer;
+    user-select:none;
+  }
+  .tab + .tab{ border-left:none; }
+  .tab.active{
+    color:#fff;
+    background:var(--ink);
+    border-color:var(--ink);
+  }
+  .filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  select, input[type="text"]{
+    font-family:inherit;
+    font-size:14px;
+    padding:8px 10px;
+    border:1px solid var(--rule);
+    background:var(--paper-raised);
+    color:var(--ink);
+  }
+  select:focus, input:focus{
+    outline:2px solid var(--teal);
+    outline-offset:1px;
+  }
+  .search-row{
+    display:flex;
+    gap:8px;
+  }
+  .search-row input{
+    flex:1;
+  }
+  .count-line{
+    color:var(--ink-soft);
+    font-size:13px;
+    margin:14px 0 10px;
+    font-variant-numeric:tabular-nums;
+  }
+  .list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-top:3px dashed var(--rule);
+    padding:16px 18px;
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .meta{
+    font-family:ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size:12px;
+    color:var(--teal);
+    background:var(--teal-soft);
+    padding:2px 7px;
+  }
+  .meta.magazine{
+    color:var(--red-pen);
+    background:var(--red-pen-soft);
+  }
+  .views{
+    font-family:ui-monospace, monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .card-title{
+    font-family:"Noto Serif TC",serif;
+    font-size:17px;
+    font-weight:700;
+    margin:2px 0 12px;
+  }
+  .card-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-top:1px solid var(--rule);
+    padding-top:10px;
+  }
+  .open-link{
+    color:var(--red-pen);
+    font-weight:700;
+    text-decoration:none;
+    font-size:14px;
+  }
+  .open-link:hover{ text-decoration:underline; }
+  .comment-toggle{
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    font-size:13px;
+    cursor:pointer;
+    font-family:inherit;
+    padding:0;
+  }
+  .comment-toggle:hover{ color:var(--ink); }
+  .comments{
+    display:none;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed var(--rule);
+  }
+  .comments.open{ display:block; }
+  .comment-item{
+    font-size:13px;
+    margin-bottom:8px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--rule);
+  }
+  .comment-item:last-of-type{ border-bottom:none; }
+  .comment-nick{
+    font-weight:700;
+    color:var(--ink);
+  }
+  .comment-time{
+    color:var(--ink-soft);
+    font-size:11px;
+    margin-left:6px;
+  }
+  .comment-form{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-top:10px;
+  }
+  .comment-form input, .comment-form textarea{
+    font-family:inherit;
+    font-size:13px;
+    padding:7px 9px;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    resize:vertical;
+  }
+  .comment-form button{
+    align-self:flex-start;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    padding:7px 16px;
+    font-size:13px;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .comment-form button:hover{ background:var(--red-pen); }
+  .empty{
+    text-align:center;
+    color:var(--ink-soft);
+    padding:50px 10px;
+    font-size:14px;
+  }
+  footer{
+    margin-top:50px;
+    padding-top:16px;
+    border-top:1px solid var(--rule);
+    text-align:center;
+  }
+  footer a{
+    color:var(--ink-soft);
+    font-size:12px;
+    text-decoration:none;
+  }
+  footer a:hover{ color:var(--red-pen); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>英文詳解目錄</h1>
+    <p>課本、雜誌與其它英文詳解索引，點選項目即可開啟連結</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-cat="課本">課本</div>
+      <div class="tab" data-cat="雜誌">雜誌</div>
+      <div class="tab" data-cat="其它">其它</div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="search-row">
+      <input type="text" id="keyword" placeholder="搜尋標題關鍵字…">
+    </div>
+  </div>
+
+  <div class="count-line" id="countLine"></div>
+  <div class="list" id="list"></div>
+
+  <footer>
+    <a href="admin.html">管理後台</a>
+  </footer>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbw9RSueEVXFHqu9K1Fgcq_i8PTraYXAfQfNR5CQIcS_n7RqRyrUkJXPEcjzc_JW4VRo/exec";
+
+let currentCategory = "課本";
+let allEntries = [];
+let searchTimer = null;
+
+function api(action, payload) {
+  return fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({ action, ...payload })
+  }).then(r => r.json());
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function formatDate(d) {
+  if (!d) return "";
+  const dt = new Date(d);
+  if (isNaN(dt)) return "";
+  return dt.toLocaleDateString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit" });
+}
+
+function renderFilters() {
+  const box = document.getElementById("filters");
+  box.innerHTML = "";
+  if (currentCategory === "課本") {
+    const books = [...new Set(allEntries.filter(e => e.category === "課本" && e.book).map(e => e.book))].sort();
+    const lessons = [...new Set(allEntries.filter(e => e.category === "課本" && e.lesson).map(e => e.lesson))].sort();
+    box.innerHTML = `
+      <select id="bookFilter"><option value="">全部冊別</option>${books.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("")}</select>
+      <select id="lessonFilter"><option value="">全部課次</option>${lessons.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("")}</select>
+    `;
+    document.getElementById("bookFilter").onchange = renderList;
+    document.getElementById("lessonFilter").onchange = renderList;
+  } else if (currentCategory === "雜誌") {
+    const yms = [...new Set(allEntries.filter(e => e.category === "雜誌" && e.yearMonth).map(e => e.yearMonth))].sort().reverse();
+    box.innerHTML = `<select id="ymFilter"><option value="">全部年月</option>${yms.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join("")}</select>`;
+    document.getElementById("ymFilter").onchange = renderList;
+  }
+}
+
+function renderList() {
+  const kw = document.getElementById("keyword").value.trim().toLowerCase();
+  let entries = allEntries.filter(e => e.category === currentCategory);
+
+  if (currentCategory === "課本") {
+    const b = document.getElementById("bookFilter")?.value;
+    const l = document.getElementById("lessonFilter")?.value;
+    if (b) entries = entries.filter(e => e.book === b);
+    if (l) entries = entries.filter(e => e.lesson === l);
+  } else if (currentCategory === "雜誌") {
+    const y = document.getElementById("ymFilter")?.value;
+    if (y) entries = entries.filter(e => e.yearMonth === y);
+  }
+  if (kw) entries = entries.filter(e => String(e.title).toLowerCase().includes(kw));
+
+  document.getElementById("countLine").textContent = `共 ${entries.length} 筆`;
+
+  const list = document.getElementById("list");
+  if (entries.length === 0) {
+    list.innerHTML = `<div class="empty">這裡還沒有詳解，敬請期待。</div>`;
+    return;
+  }
+
+  list.innerHTML = entries.map(e => {
+    const metaLabel = e.category === "課本"
+      ? `${e.book || ""}${e.lesson ? " · " + e.lesson : ""}`
+      : e.category === "雜誌"
+        ? (e.yearMonth || "")
+        : "其它";
+    const metaClass = e.category === "雜誌" ? "meta magazine" : "meta";
+    return `
+      <div class="card" data-id="${escapeHtml(e.id)}">
+        <div class="card-top">
+          <span class="${metaClass}">${escapeHtml(metaLabel)}</span>
+          <span class="views">點閱 ${e.viewCount || 0}</span>
+        </div>
+        <div class="card-title">${escapeHtml(e.title)}</div>
+        <div class="card-actions">
+          <a class="open-link" href="${escapeHtml(e.url)}" target="_blank" rel="noopener" data-id="${escapeHtml(e.id)}">查看詳解 →</a>
+          <button class="comment-toggle" data-id="${escapeHtml(e.id)}">留言</button>
+        </div>
+        <div class="comments" id="comments-${escapeHtml(e.id)}"></div>
+      </div>
+    `;
+  }).join("");
+
+  list.querySelectorAll(".open-link").forEach(a => {
+    a.addEventListener("click", () => {
+      const id = a.dataset.id;
+      api("incrementView", { id }).then(res => {
+        if (res.success) {
+          const entry = allEntries.find(x => x.id === id);
+          if (entry) entry.viewCount = res.viewCount;
+          const card = list.querySelector(`.card[data-id="${CSS.escape(id)}"] .views`);
+          if (card) card.textContent = `點閱 ${res.viewCount}`;
+        }
+      });
+    });
+  });
+
+  list.querySelectorAll(".comment-toggle").forEach(btn => {
+    btn.addEventListener("click", () => toggleComments(btn.dataset.id));
+  });
+}
+
+function toggleComments(entryId) {
+  const box = document.getElementById(`comments-${CSS.escape(entryId)}`);
+  const isOpen = box.classList.contains("open");
+  if (isOpen) {
+    box.classList.remove("open");
+    return;
+  }
+  box.classList.add("open");
+  loadComments(entryId);
+}
+
+function loadComments(entryId) {
+  const box = document.getElementById(`comments-${CSS.escape(entryId)}`);
+  box.innerHTML = `<div style="font-size:13px;color:var(--ink-soft);">載入中…</div>`;
+  api("listComments", { entryId }).then(res => {
+    const comments = res.comments || [];
+    const listHtml = comments.length
+      ? comments.map(c => `
+          <div class="comment-item">
+            <span class="comment-nick">${escapeHtml(c.nickname || "匿名")}</span>
+            <span class="comment-time">${formatDate(c.createdAt)}</span>
+            <div>${escapeHtml(c.content)}</div>
+          </div>
+        `).join("")
+      : `<div style="font-size:13px;color:var(--ink-soft);">目前還沒有留言。</div>`;
+
+    box.innerHTML = `
+      ${listHtml}
+      <div class="comment-form">
+        <input type="text" placeholder="暱稱（可留空）" id="nick-${entryId}">
+        <textarea placeholder="留言內容" rows="2" id="content-${entryId}"></textarea>
+        <button id="submit-${entryId}">送出留言</button>
+      </div>
+    `;
+    document.getElementById(`submit-${entryId}`).addEventListener("click", () => {
+      const nickname = document.getElementById(`nick-${entryId}`).value.trim();
+      const content = document.getElementById(`content-${entryId}`).value.trim();
+      if (!content) return;
+      api("addComment", { entryId, nickname, content }).then(res => {
+        if (res.success) loadComments(entryId);
+      });
+    });
+  });
+}
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const tab = e.target.closest(".tab");
+  if (!tab) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  tab.classList.add("active");
+  currentCategory = tab.dataset.cat;
+  renderFilters();
+  renderList();
+});
+
+document.getElementById("keyword").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderList, 200);
+});
+
+api("listEntries", {}).then(res => {
+  allEntries = res.entries || [];
+  renderFilters();
+  renderList();
+});
+</script>
+</body>
+</html>
