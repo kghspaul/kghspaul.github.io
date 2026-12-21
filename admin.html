@@ -15,6 +15,8 @@
     --red-pen-soft:#E7D3D0;
     --teal:#2F6F6B;
     --teal-soft:#D8E6E4;
+    --amber:#9A5B13;
+    --amber-soft:#F6E8D0;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -30,7 +32,7 @@
     margin:0;
   }
   .wrap{
-    max-width:720px;
+    max-width:780px;
     margin:0 auto;
     padding:0 20px 80px;
   }
@@ -48,6 +50,17 @@
     text-decoration:none;
   }
   header a:hover{ color:var(--red-pen); }
+
+  .auth-checking{
+    max-width:340px;
+    margin:80px auto;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:14px;
+    padding:28px 24px;
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+  }
 
   .login-box{
     max-width:340px;
@@ -79,13 +92,24 @@
     font-size:14px;
     cursor:pointer;
   }
+  button:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+  }
   .btn{
     background:var(--ink);
     color:#fff;
     border:none;
     padding:9px 18px;
   }
-  .btn:hover{ background:var(--red-pen); }
+  .btn:hover:not(:disabled){ background:var(--red-pen); }
+  .btn-schedule{
+    background:var(--amber);
+    color:#fff;
+    border:none;
+    padding:9px 18px;
+  }
+  .btn-schedule:hover:not(:disabled){ background:#7C470D; }
   .btn-outline{
     background:none;
     border:1px solid var(--rule);
@@ -94,6 +118,14 @@
     font-size:13px;
   }
   .btn-outline:hover{ border-color:var(--red-pen); color:var(--red-pen); }
+  .btn-teal{
+    background:none;
+    border:1px solid var(--teal);
+    color:var(--teal);
+    padding:6px 10px;
+    font-size:12px;
+  }
+  .btn-teal:hover{ background:var(--teal-soft); }
   .btn-danger{
     background:none;
     border:1px solid var(--red-pen-soft);
@@ -107,15 +139,33 @@
     font-size:13px;
     margin-top:8px;
   }
+  .hint-msg{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+  .hint-msg.scheduled{
+    color:var(--amber);
+    font-weight:600;
+  }
 
   .section{
     margin-top:36px;
   }
-  .section h2{
-    font-size:18px;
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
     margin-bottom:14px;
     padding-bottom:8px;
     border-bottom:1px solid var(--rule);
+  }
+  .section h2{
+    font-size:18px;
+  }
+  .section-meta{
+    font-size:12px;
+    color:var(--ink-soft);
   }
   .entry-form{
     background:var(--paper-raised);
@@ -135,6 +185,18 @@
   }
   .cat-only{ display:none; }
   .cat-only.show{ display:block; }
+
+  .schedule-row{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .schedule-row input{
+    flex:1;
+  }
+  .schedule-row button{
+    white-space:nowrap;
+  }
 
   table{
     width:100%;
@@ -158,6 +220,30 @@
     display:flex;
     gap:6px;
     white-space:nowrap;
+    flex-wrap:wrap;
+  }
+  .badge{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    padding:2px 6px;
+    line-height:1.4;
+    white-space:nowrap;
+  }
+  .badge-scheduled{
+    background:var(--amber-soft);
+    color:var(--amber);
+  }
+  .badge-published{
+    background:var(--teal-soft);
+    color:var(--teal);
+  }
+  .pub-time{
+    display:block;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-top:2px;
+    white-space:nowrap;
   }
   .muted{ color:var(--ink-soft); font-size:12px; }
   .hidden{ display:none; }
@@ -170,15 +256,19 @@
     <a href="index.html">← 回首頁</a>
   </header>
 
-  <div id="loginView" class="login-box">
+  <div id="checkingView" class="auth-checking hidden">
+    正在驗證登入狀態…
+  </div>
+
+  <div id="loginView" class="login-box hidden">
     <h2>管理員登入</h2>
     <div class="field">
       <label>帳號</label>
-      <input type="text" id="loginUsername">
+      <input type="text" id="loginUsername" autocomplete="username">
     </div>
     <div class="field">
       <label>密碼</label>
-      <input type="password" id="loginPassword">
+      <input type="password" id="loginPassword" autocomplete="current-password">
     </div>
     <button class="btn" id="loginBtn">登入</button>
     <div class="error-msg" id="loginError"></div>
@@ -190,7 +280,9 @@
     </div>
 
     <div class="section">
-      <h2>新增詳解</h2>
+      <div class="section-head">
+        <h2 id="formHeading">新增詳解</h2>
+      </div>
       <div class="entry-form" id="entryForm">
         <div class="field full">
           <label>分類</label>
@@ -220,6 +312,14 @@
           <label>超連結</label>
           <input type="text" id="f_url" placeholder="https://...">
         </div>
+        <div class="field full">
+          <label>預約發表時間（留空＝立即發表）</label>
+          <div class="schedule-row">
+            <input type="datetime-local" id="f_publishAt">
+            <button type="button" class="btn-outline" id="clearPublishAtBtn">改為立即發表</button>
+          </div>
+          <div class="hint-msg" id="publishAtHint">目前設定：立即發表</div>
+        </div>
         <div class="actions">
           <button class="btn" id="saveEntryBtn">新增詳解</button>
           <button class="btn-outline hidden" id="cancelEditBtn">取消編輯</button>
@@ -229,17 +329,22 @@
     </div>
 
     <div class="section">
-      <h2>詳解列表</h2>
+      <div class="section-head">
+        <h2>詳解列表</h2>
+        <span class="section-meta" id="entryStats"></span>
+      </div>
       <table>
         <thead>
-          <tr><th>分類</th><th>標題</th><th>詳細資訊</th><th>點閱</th><th></th></tr>
+          <tr><th>狀態</th><th>分類</th><th>標題</th><th>詳細資訊</th><th>點閱</th><th></th></tr>
         </thead>
         <tbody id="entryTableBody"></tbody>
       </table>
     </div>
 
     <div class="section">
-      <h2>留言管理</h2>
+      <div class="section-head">
+        <h2>留言管理</h2>
+      </div>
       <table>
         <thead>
           <tr><th>詳解標題</th><th>暱稱</th><th>內容</th><th>時間</th><th></th></tr>
@@ -277,35 +382,82 @@ function formatDate(d) {
   return dt.toLocaleString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-function showAdmin() {
-  document.getElementById("loginView").classList.add("hidden");
-  document.getElementById("adminView").classList.remove("hidden");
-  loadEntries();
-  loadAllComments();
+// 將 ISO 日期轉成 <input type="datetime-local"> 使用的本地時間格式 YYYY-MM-DDTHH:mm
+function toDateTimeLocalValue(d) {
+  if (!d) return "";
+  const dt = new Date(d);
+  if (isNaN(dt)) return "";
+  const pad = n => String(n).padStart(2, "0");
+  return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
 }
 
-function showLogin() {
-  document.getElementById("loginView").classList.remove("hidden");
+function handleAuthExpired(msg) {
+  token = "";
+  localStorage.removeItem("adminToken");
+  showLogin(msg || "登入已過期，請重新登入");
+}
+
+function showChecking() {
+  document.getElementById("checkingView").classList.remove("hidden");
+  document.getElementById("loginView").classList.add("hidden");
   document.getElementById("adminView").classList.add("hidden");
 }
 
-document.getElementById("loginBtn").addEventListener("click", () => {
+function showAdmin() {
+  document.getElementById("checkingView").classList.add("hidden");
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("adminView").classList.remove("hidden");
+  loadEntries().then(loadAllComments);
+}
+
+function showLogin(errorText = "") {
+  document.getElementById("checkingView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+  document.getElementById("adminView").classList.add("hidden");
+  document.getElementById("loginError").textContent = errorText;
+}
+
+function doLogin() {
+  const btn = document.getElementById("loginBtn");
   const username = document.getElementById("loginUsername").value.trim();
   const password = document.getElementById("loginPassword").value;
+  document.getElementById("loginError").textContent = "";
+  btn.disabled = true;
+  btn.textContent = "登入中…";
+
   api("login", { username, password }).then(res => {
+    btn.disabled = false;
+    btn.textContent = "登入";
     if (res.success) {
       token = res.token;
       localStorage.setItem("adminToken", token);
+      document.getElementById("loginPassword").value = "";
       showAdmin();
     } else {
       document.getElementById("loginError").textContent = res.error || "登入失敗";
     }
+  }).catch(() => {
+    btn.disabled = false;
+    btn.textContent = "登入";
+    document.getElementById("loginError").textContent = "連線失敗，請稍後再試";
   });
+}
+
+document.getElementById("loginBtn").addEventListener("click", doLogin);
+document.getElementById("loginPassword").addEventListener("keydown", e => {
+  if (e.key === "Enter") doLogin();
 });
 
 document.getElementById("logoutBtn").addEventListener("click", () => {
+  const oldToken = token;
   token = "";
   localStorage.removeItem("adminToken");
+  if (oldToken) {
+    fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "logout", token: oldToken })
+    }).catch(() => {});
+  }
   showLogin();
 });
 
@@ -317,50 +469,116 @@ function updateCategoryFields() {
 document.getElementById("f_category").addEventListener("change", updateCategoryFields);
 updateCategoryFields();
 
+function updatePublishAtUI() {
+  const val = document.getElementById("f_publishAt").value;
+  const hint = document.getElementById("publishAtHint");
+  const btn = document.getElementById("saveEntryBtn");
+
+  if (!val) {
+    hint.textContent = "目前設定：立即發表";
+    hint.classList.remove("scheduled");
+    btn.className = "btn";
+    btn.textContent = editingId ? "儲存修改" : "新增詳解";
+    return;
+  }
+
+  const dt = new Date(val);
+  const isFuture = !isNaN(dt) && dt.getTime() > Date.now();
+  if (isFuture) {
+    hint.textContent = `目前設定：預約於 ${formatDate(dt)} 自動發表（時間到之前學生端不會顯示）`;
+    hint.classList.add("scheduled");
+    btn.className = editingId ? "btn" : "btn-schedule";
+    btn.textContent = editingId ? "儲存預約修改" : "預約加入";
+  } else {
+    hint.textContent = `設定時間（${formatDate(dt)}）已過，送出後將立即發表`;
+    hint.classList.remove("scheduled");
+    btn.className = "btn";
+    btn.textContent = editingId ? "儲存修改" : "新增詳解";
+  }
+}
+
+document.getElementById("f_publishAt").addEventListener("input", updatePublishAtUI);
+document.getElementById("f_publishAt").addEventListener("change", updatePublishAtUI);
+document.getElementById("clearPublishAtBtn").addEventListener("click", () => {
+  document.getElementById("f_publishAt").value = "";
+  updatePublishAtUI();
+});
+
 function resetForm() {
   editingId = null;
+  document.getElementById("formHeading").textContent = "新增詳解";
   document.getElementById("f_category").value = "課本";
   document.getElementById("f_title").value = "";
   document.getElementById("f_book").value = "";
   document.getElementById("f_lesson").value = "";
   document.getElementById("f_yearMonth").value = "";
   document.getElementById("f_url").value = "";
-  document.getElementById("saveEntryBtn").textContent = "新增詳解";
+  document.getElementById("f_publishAt").value = "";
   document.getElementById("cancelEditBtn").classList.add("hidden");
   document.getElementById("entryError").textContent = "";
   updateCategoryFields();
+  updatePublishAtUI();
 }
 
 document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
 
 document.getElementById("saveEntryBtn").addEventListener("click", () => {
+  const pubLocal = document.getElementById("f_publishAt").value;
+  let publishAtIso = "";
+  if (pubLocal) {
+    const dt = new Date(pubLocal);
+    if (isNaN(dt)) {
+      document.getElementById("entryError").textContent = "預約時間格式不正確";
+      return;
+    }
+    publishAtIso = dt.toISOString();
+  }
+
   const payload = {
     category: document.getElementById("f_category").value,
     title: document.getElementById("f_title").value.trim(),
     book: document.getElementById("f_book").value.trim(),
     lesson: document.getElementById("f_lesson").value.trim(),
     yearMonth: document.getElementById("f_yearMonth").value.trim(),
-    url: document.getElementById("f_url").value.trim()
+    url: document.getElementById("f_url").value.trim(),
+    publishAt: publishAtIso
   };
   if (!payload.title || !payload.url) {
     document.getElementById("entryError").textContent = "標題與超連結為必填";
     return;
   }
+
+  const btn = document.getElementById("saveEntryBtn");
+  btn.disabled = true;
+  document.getElementById("entryError").textContent = "";
+
   const action = editingId ? "updateEntry" : "addEntry";
   if (editingId) payload.id = editingId;
 
   api(action, payload).then(res => {
+    btn.disabled = false;
+    if (res.authExpired) {
+      handleAuthExpired(res.error);
+      return;
+    }
     if (res.success) {
       resetForm();
       loadEntries();
     } else {
       document.getElementById("entryError").textContent = res.error || "儲存失敗";
     }
+  }).catch(() => {
+    btn.disabled = false;
+    document.getElementById("entryError").textContent = "連線失敗，請稍後再試";
   });
 });
 
 function loadEntries() {
-  api("listEntries", {}).then(res => {
+  return api("listAdminEntries", {}).then(res => {
+    if (res.authExpired) {
+      handleAuthExpired(res.error);
+      return;
+    }
     allEntries = res.entries || [];
     renderEntryTable();
   });
@@ -368,8 +586,13 @@ function loadEntries() {
 
 function renderEntryTable() {
   const body = document.getElementById("entryTableBody");
+  const scheduledCount = allEntries.filter(e => e.isScheduled).length;
+  const publishedCount = allEntries.length - scheduledCount;
+  document.getElementById("entryStats").textContent =
+    `共 ${allEntries.length} 筆（已發表 ${publishedCount}、預約中 ${scheduledCount}）`;
+
   if (allEntries.length === 0) {
-    body.innerHTML = `<tr><td colspan="5" class="muted">目前沒有任何詳解</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="muted">目前沒有任何詳解</td></tr>`;
     return;
   }
   body.innerHTML = allEntries.map(e => {
@@ -378,13 +601,21 @@ function renderEntryTable() {
       : e.category === "雜誌"
         ? escapeHtml(e.yearMonth || "")
         : "";
+    const statusHtml = e.isScheduled
+      ? `<span class="badge badge-scheduled">預約中</span><span class="pub-time">${formatDate(e.publishAt)}</span>`
+      : `<span class="badge badge-published">已發表</span>`;
+    const publishNowBtn = e.isScheduled
+      ? `<button class="btn-teal" data-publish-now="${escapeHtml(e.id)}">立即發表</button>`
+      : "";
     return `
       <tr>
+        <td>${statusHtml}</td>
         <td>${escapeHtml(e.category)}</td>
         <td>${escapeHtml(e.title)}</td>
         <td>${detail}</td>
         <td>${e.viewCount || 0}</td>
         <td class="row-actions">
+          ${publishNowBtn}
           <button class="btn-outline" data-edit="${escapeHtml(e.id)}">編輯</button>
           <button class="btn-danger" data-delete="${escapeHtml(e.id)}">刪除</button>
         </td>
@@ -392,13 +623,25 @@ function renderEntryTable() {
     `;
   }).join("");
 
+  body.querySelectorAll("[data-publish-now]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!confirm("確定要將這筆預約詳解改為立即發表嗎？")) return;
+      api("updateEntry", { id: btn.dataset.publishNow, publishAt: "" }).then(res => {
+        if (res.authExpired) { handleAuthExpired(res.error); return; }
+        if (res.success) loadEntries();
+      });
+    });
+  });
+
   body.querySelectorAll("[data-edit]").forEach(btn => {
     btn.addEventListener("click", () => startEdit(btn.dataset.edit));
   });
+
   body.querySelectorAll("[data-delete]").forEach(btn => {
     btn.addEventListener("click", () => {
       if (!confirm("確定要刪除這筆詳解嗎？")) return;
       api("deleteEntry", { id: btn.dataset.delete }).then(res => {
+        if (res.authExpired) { handleAuthExpired(res.error); return; }
         if (res.success) loadEntries();
       });
     });
@@ -409,15 +652,18 @@ function startEdit(id) {
   const e = allEntries.find(x => x.id === id);
   if (!e) return;
   editingId = id;
+  document.getElementById("formHeading").textContent = "編輯詳解";
   document.getElementById("f_category").value = e.category;
   document.getElementById("f_title").value = e.title;
   document.getElementById("f_book").value = e.book || "";
   document.getElementById("f_lesson").value = e.lesson || "";
   document.getElementById("f_yearMonth").value = e.yearMonth || "";
   document.getElementById("f_url").value = e.url;
-  document.getElementById("saveEntryBtn").textContent = "儲存修改";
+  document.getElementById("f_publishAt").value = toDateTimeLocalValue(e.publishAt);
   document.getElementById("cancelEditBtn").classList.remove("hidden");
+  document.getElementById("entryError").textContent = "";
   updateCategoryFields();
+  updatePublishAtUI();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -445,6 +691,7 @@ function loadAllComments() {
       btn.addEventListener("click", () => {
         if (!confirm("確定要刪除這則留言嗎？")) return;
         api("deleteComment", { id: btn.dataset.cid }).then(res => {
+          if (res.authExpired) { handleAuthExpired(res.error); return; }
           if (res.success) loadAllComments();
         });
       });
@@ -452,11 +699,25 @@ function loadAllComments() {
   });
 }
 
-if (token) {
-  showAdmin();
-} else {
-  showLogin();
+// 頁面啟動時先驗證現有 token，確認仍有效才顯示後台
+function initAuth() {
+  if (!token) {
+    showLogin();
+    return;
+  }
+  showChecking();
+  api("verifyToken", {}).then(res => {
+    if (res.success) {
+      showAdmin();
+    } else {
+      handleAuthExpired(res.error || "登入已過期，請重新登入");
+    }
+  }).catch(() => {
+    showLogin("無法連線驗證登入狀態，請重新登入");
+  });
 }
+
+initAuth();
 </script>
 </body>
 </html>
