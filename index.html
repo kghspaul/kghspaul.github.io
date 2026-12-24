@@ -38,6 +38,10 @@
   header{
     padding:48px 0 28px;
     border-bottom:1px solid var(--rule);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
   }
   header h1{
     font-size:30px;
@@ -48,6 +52,14 @@
     margin:8px 0 0;
     font-size:14px;
   }
+  .admin-link{
+    color:var(--ink-soft);
+    font-size:13px;
+    text-decoration:none;
+    white-space:nowrap;
+    padding:4px 0;
+  }
+  .admin-link:hover{ color:var(--red-pen); }
   .toolbar{
     position:sticky;
     top:0;
@@ -230,25 +242,16 @@
     padding:50px 10px;
     font-size:14px;
   }
-  footer{
-    margin-top:50px;
-    padding-top:16px;
-    border-top:1px solid var(--rule);
-    text-align:center;
-  }
-  footer a{
-    color:var(--ink-soft);
-    font-size:12px;
-    text-decoration:none;
-  }
-  footer a:hover{ color:var(--red-pen); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>英文詳解目錄</h1>
-    <p>課本、雜誌與其它英文詳解索引，點選項目即可開啟連結</p>
+    <div>
+      <h1>英文詳解目錄</h1>
+      <p>課本、雜誌與其它英文詳解索引，點選項目即可開啟連結</p>
+    </div>
+    <a class="admin-link" href="admin.html">管理後台</a>
   </header>
 
   <div class="toolbar">
@@ -265,10 +268,6 @@
 
   <div class="count-line" id="countLine"></div>
   <div class="list" id="list"></div>
-
-  <footer>
-    <a href="admin.html">管理後台</a>
-  </footer>
 </div>
 
 <script>
